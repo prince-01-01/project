@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard · LocalShop</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="dashboard-page">
+    <!-- Sidebar Navigation -->
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-store"></i>
+                <h2>Local<span>Shop</span></h2>
+            </div>
+
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-tab="products">
+                    <i class="fas fa-box"></i>
+                    <span data-i18n="nav.products">Products</span>
+                </button>
+                <button class="nav-item" data-tab="orders">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span data-i18n="nav.orders">Orders</span>
+                </button>
+                <button class="nav-item" data-tab="storefront">
+                    <i class="fas fa-store-alt"></i>
+                    <span data-i18n="nav.storefront">Storefront</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="lang-select">
+                    <label for="langSelect" data-i18n="lang.label">Language</label>
+                    <select id="langSelect" aria-label="Language selector">
+                        <option value="en">English</option>
+                        <option value="hi">हिंदी</option>
+                        <option value="mr">मराठी</option>
+                    </select>
+                </div>
+                <div class="owner-info">
+                    <i class="fas fa-user-circle"></i>
+                    <span data-i18n="nav.owner">Shop Owner</span>
+                </div>
+                <button id="logoutBtn" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span data-i18n="nav.logout">Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Products Tab -->
+            <div id="products" class="tab-pane active">
+                <div class="content-header">
+                    <h2><i class="fas fa-warehouse"></i> <span data-i18n="products.title">Inventory Management</span>
+                    </h2>
+                    <button class="btn-primary" id="addProductBtn">
+                        <i class="fas fa-plus"></i> <span data-i18n="products.addButton">Add Product</span>
+                    </button>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <i class="fas fa-cubes"></i>
+                        <div>
+                            <h3 id="totalProducts">0</h3>
+                            <p data-i18n="stats.totalProductsLabel">Total Products</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-chart-line"></i>
+                        <div>
+                            <h3 id="lowStock">0</h3>
+                            <p data-i18n="stats.lowStockLabel">Low Stock Items</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="productGrid" class="product-grid"></div>
+            </div>
+
+            <!-- Orders Tab -->
+            <div id="orders" class="tab-pane">
+                <div class="content-header">
+                    <h2><i class="fas fa-clipboard-list"></i> <span data-i18n="orders.title">Order Tracking</span></h2>
+                    <button class="btn-primary" id="addOrderBtn">
+                        <i class="fas fa-plus"></i> <span data-i18n="orders.addButton">Add Order</span>
+                    </button>
+                </div>
+
+                <div class="order-filters">
+                    <button class="filter-btn active" data-filter="all" data-i18n="orders.filter.all">All
+                        Orders</button>
+                    <button class="filter-btn" data-filter="pending" data-i18n="orders.filter.pending">Pending</button>
+                    <button class="filter-btn" data-filter="completed"
+                        data-i18n="orders.filter.completed">Completed</button>
+                </div>
+
+                <div id="orderList" class="order-list"></div>
+            </div>
+
+            <!-- Storefront Tab (Customer View) -->
+            <div id="storefront" class="tab-pane">
+                <div class="content-header">
+                    <h2><i class="fas fa-eye"></i> <span data-i18n="storefront.title">Store Preview</span></h2>
+                    
+                </div>
+
+                <div class="storefront-header">
+                    <div class="store-info">
+                        <i class="fas fa-store"></i>
+                        <div>
+                            <h3 data-i18n="storefront.name">Your Local Shop</h3>
+                            <p data-i18n="storefront.tagline">Fresh products everyday</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="storefrontGrid" class="storefront-grid"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add/Edit Product Modal -->
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Add New Product</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+
+            <form id="productForm" onsubmit="return false;">
+                <input type="hidden" id="productId">
+
+                <div class="form-group">
+                    <label data-i18n="form.label.name">Product Name</label>
+                    <input type="text" id="prodName" placeholder="e.g., Organic Apples"
+                        data-i18n-placeholder="form.placeholder.name" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label data-i18n="form.label.price">Price ($)</label>
+                        <input type="number" id="prodPrice" step="0.01" min="0" placeholder="0.00"
+                            data-i18n-placeholder="form.placeholder.price" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label data-i18n="form.label.stock">Stock Quantity</label>
+                        <input type="number" id="prodStock" min="0" placeholder="10"
+                            data-i18n-placeholder="form.placeholder.stock" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label data-i18n="form.label.image">Image URL</label>
+                    <input type="url" id="prodImage" placeholder="https://example.com/image.jpg"
+                        data-i18n-placeholder="form.placeholder.image">
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary close-modal-btn"
+                        data-i18n="form.button.cancel">Cancel</button>
+                    <button type="button" class="btn-primary" id="saveProductBtn" data-i18n="form.button.save">Save
+                        Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- Add/Edit Order Modal -->
+    <div id="orderModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="orderModalTitle" data-i18n="orders.placeOrder">Place Order</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+
+            <form id="orderForm" onsubmit="return false;">
+                <div class="form-group">
+                    <label data-i18n="orders.customerLabel">Customer Name</label>
+                    <input type="text" id="orderCustomer" placeholder="Enter customer name"
+                        data-i18n-placeholder="orders.customerPlaceholder" required>
+                </div>
+
+                <div class="form-group">
+                    <label data-i18n="orders.phoneLabel">Phone Number</label>
+                    <input type="tel" id="orderPhone" placeholder="Enter phone number"
+                        data-i18n-placeholder="orders.phonePlaceholder" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Order Items</label>
+                    <div id="orderItemsContainer" class="order-items-container">
+                        <!-- Order items will be dynamically added here -->
+                    </div>
+
+                    <button type="button" class="btn-secondary" id="addOrderItemBtn"
+                        style="margin-top: 10px; width: 100%;">
+                        <i class="fas fa-plus"></i> <span data-i18n="orders.addItem">Add Item</span>
+                    </button>
+                </div>
+
+                <div class="form-group" style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #eee;">
+                    <label data-i18n="orders.total">Total Amount</label>
+                    <div style="font-size: 24px; font-weight: 700; color: var(--primary);" id="orderTotalDisplay">₹0
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary close-modal-btn"
+                        data-i18n="form.button.cancel">Cancel</button>
+                    <button type="button" class="btn-primary" id="saveOrderBtn" data-i18n="orders.placeOrder">Place
+                        Order</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- Orders Tab -->
+    <div id="orders" class="tab-pane">
+        <div class="content-header">
+            <h2><i class="fas fa-clipboard-list"></i> <span data-i18n="orders.title">Order Tracking</span></h2>
+            <button class="btn-primary" id="addOrderBtn">
+                <i class="fas fa-plus"></i> <span data-i18n="orders.addButton">Add Order</span>
+            </button>
+        </div>
+
+        <div class="order-filters">
+            <button class="filter-btn active" data-filter="all" data-i18n="orders.filter.all">All Orders</button>
+            <button class="filter-btn" data-filter="pending" data-i18n="orders.filter.pending">Pending</button>
+            <button class="filter-btn" data-filter="completed" data-i18n="orders.filter.completed">Completed</button>
+        </div>
+
+        <div id="orderList" class="order-list"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
